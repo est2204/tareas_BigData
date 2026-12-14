@@ -33,6 +33,7 @@ from funciones import (
 USO = "Uso: spark-submit programaciclista.py ciclista.csv ruta.csv actividad.csv"
 CANTIDAD_ARCHIVOS = 3
 TOP_N = 5
+FILAS_MUESTRA = 10   # filas a mostrar de las tablas grandes
 
 
 # =========================================================
@@ -83,8 +84,17 @@ def main():
     df_top_promedio = obtener_top_por_promedio_diario(df_km_dia, TOP_N)
 
     # Mostrar resultados
-    print("\n=== Total de km por provincia ===")
+    print(f"\n=== Unión de los datos: {df_unido.count()} filas (muestra) ===")
+    df_unido.orderBy("cedula", "fecha").show(FILAS_MUESTRA, truncate=False)
+
+    print(f"=== Agregación parcial: total de km por persona ({df_km_persona.count()} ciclistas) ===")
+    df_km_persona.orderBy("total_km", ascending=False).show(FILAS_MUESTRA, truncate=False)
+
+    print("=== Agregación parcial: total de km por provincia ===")
     df_km_provincia.orderBy("total_km", ascending=False).show(truncate=False)
+
+    print(f"=== Agregación parcial: total de km por día ({df_km_dia.count()} filas) ===")
+    df_km_dia.orderBy("fecha", "cedula").show(FILAS_MUESTRA, truncate=False)
 
     print(f"=== Top {TOP_N} por provincia: total de km recorridos ===")
     df_top_total.orderBy("provincia", "posicion").show(50, truncate=False)
